@@ -2699,6 +2699,25 @@ function isMidAutumnPeriod() {
     const end = new Date('2026-09-28T00:00:00+08:00'); // 9月27日24:00
     return beijing >= start && beijing < end;
 }
+// ===== 元旦专享时段判断（2026年12月30日00:00 至 2027年1月2日24:00，北京时间） =====
+function isNewYearPeriod() {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    const beijing = new Date(utc + 3600000 * 8);
+    const start = new Date('2026-12-30T00:00:00+08:00');
+    const end = new Date('2027-01-03T00:00:00+08:00'); // 1月2日24:00
+    return beijing >= start && beijing < end;
+}
+
+// ===== 农历春节专享时段判断（2027年2月1日00:00 至 2月13日24:00，北京时间） =====
+function isSpringFestivalPeriod() {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    const beijing = new Date(utc + 3600000 * 8);
+    const start = new Date('2027-02-01T00:00:00+08:00');
+    const end = new Date('2027-02-14T00:00:00+08:00'); // 2月13日24:00
+    return beijing >= start && beijing < end;
+}
 
 async function generateShareCard(city) {
 // ===== 硬编码省名中文翻译（确保分享卡显示中文） =====
@@ -2821,12 +2840,20 @@ const region = window.getRegion(anti.lat, anti.lng);
 const visualThemeId = getVisualTheme(region?.id || '');
 const themeColors = getThemeColors(visualThemeId);
 
-// ===== 中秋专享判断 =====
 const isMidAutumn = isMidAutumnPeriod();
+const isNewYear = isNewYearPeriod();
+const isSpringFestival = isSpringFestivalPeriod();
+
 let bgPath;
 if (isMidAutumn) {
     bgPath = '/images/share-bg/mid-autumn.png';
     console.log('🌕 中秋专享模式已启用');
+} else if (isNewYear) {
+    bgPath = '/images/share-bg/spring-festivalV1.png';
+    console.log('🎆 元旦专享模式已启用');
+} else if (isSpringFestival) {
+    bgPath = '/images/share-bg/spring-festivalV1.png';
+    console.log('🧧 春节专享模式已启用');
 } else {
     bgPath = getThemeBg(city);
 }
@@ -3514,9 +3541,19 @@ if (descEN && descEN.trim()) {
     } else {
         // ---------- 无物产：显示底部标语 ----------
         // 中秋专享标语
-        const bottomCN = isMidAutumn ? '中秋快乐，无论你在哪里。' : DEFAULT_BOTTOM_CN;
-        const bottomEN = isMidAutumn ? 'Happy Mid-Autumn Festival, wherever you may be.' : DEFAULT_BOTTOM_EN;
+let bottomCN = DEFAULT_BOTTOM_CN;
+let bottomEN = DEFAULT_BOTTOM_EN;
 
+if (isMidAutumn) {
+    bottomCN = '中秋快乐，无论你在哪里。';
+    bottomEN = 'Happy Mid-Autumn Festival, wherever you may be.';
+} else if (isNewYear) {
+    bottomCN = '新年快乐，地球另一端，正是盛夏。';
+    bottomEN = "Happy New Year. On the other side of the earth, it's midsummer.";
+} else if (isSpringFestival) {
+    bottomCN = '羊年大吉，地球另一端，日光正好。';
+    bottomEN = 'Happy Year of the Goat. On the other side of the earth, the sunlight is just right.';
+}
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.fillStyle = textColor;
