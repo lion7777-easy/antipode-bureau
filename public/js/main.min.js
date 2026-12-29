@@ -2849,10 +2849,10 @@ if (isMidAutumn) {
     bgPath = '/images/share-bg/mid-autumn.png';
     console.log('🌕 中秋专享模式已启用');
 } else if (isNewYear) {
-    bgPath = '/images/share-bg/spring-festivalV1.png';
+    bgPath = '/images/share-bg/spring-festivalV2.png';
     console.log('🎆 元旦专享模式已启用');
 } else if (isSpringFestival) {
-    bgPath = '/images/share-bg/spring-festivalV1.png';
+    bgPath = '/images/share-bg/spring-festivalV2.png';
     console.log('🧧 春节专享模式已启用');
 } else {
     bgPath = getThemeBg(city);
